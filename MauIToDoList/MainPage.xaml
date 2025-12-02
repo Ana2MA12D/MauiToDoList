@@ -1,0 +1,111 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:MauiToDoList.ViewModels"
+             xmlns:models="clr-namespace:MauiToDoList.Models"
+             x:Class="MauiToDoList.MainPage"
+             Title="Список задач"
+             BackgroundColor="Gray">
+
+    <ContentPage.BindingContext>
+        <viewmodels:MainViewModel />
+    </ContentPage.BindingContext>
+
+    <VerticalStackLayout Spacing="20" Padding="30">
+
+        <Entry Text="{Binding InputTitle}"
+               Placeholder="Введите заголовок задачи"
+               FontSize="18" 
+               PlaceholderColor="Black"
+               TextColor="Black"
+               BackgroundColor="White"/>
+
+        <Button Text="Добавить новую задачу"
+        Command="{Binding SaveCommand}"
+        WidthRequest="200"
+        HorizontalOptions="Center"
+        TextColor="Black"
+        IsEnabled="{Binding CanAddTask}">
+            <Button.Triggers>
+                <DataTrigger TargetType="Button"
+                     Binding="{Binding CanAddTask}"
+                     Value="True">
+                    <Setter Property="BackgroundColor" Value="LightGreen" />
+                </DataTrigger>
+                <DataTrigger TargetType="Button"
+                     Binding="{Binding CanAddTask}"
+                     Value="False">
+                    <Setter Property="BackgroundColor" Value="LightGray" />
+                </DataTrigger>
+            </Button.Triggers>
+        </Button>
+
+        <Label Text="Список задач:"
+               FontSize="28"
+               FontAttributes="Bold" 
+               TextColor="White"/>
+
+        <ListView ItemsSource="{Binding Titles}"
+                  HeightRequest="300"
+                  HasUnevenRows="True"
+                  BackgroundColor="Transparent">
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="models:TitleItem">
+                    <ViewCell>
+                        <Grid BackgroundColor="White"
+                              Padding="10">
+
+                            <Grid ColumnDefinitions="Auto, *, Auto"
+                                  RowDefinitions="Auto">
+
+                                <CheckBox Grid.Column="0"
+                                          IsChecked="{Binding IsChecked}"
+                                          VerticalOptions="Center"
+                                          Color="LightGray" />
+
+                                <Label Grid.Column="0"
+                                       Text="{Binding Text}"
+                                       FontSize="16"
+                                       VerticalOptions="Center"
+                                       Margin="50,0,0,0">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label"
+                                                     Binding="{Binding IsChecked}"
+                                                     Value="True">
+                                            <Setter Property="TextDecorations" Value="Strikethrough" />
+                                            <Setter Property="TextColor" Value="LightGray" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Label"
+                                                     Binding="{Binding IsChecked}"
+                                                     Value="False">
+                                            <Setter Property="TextDecorations" Value="None" />
+                                            <Setter Property="TextColor" Value="Black" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+
+                                <!-- Кнопка удаления -->
+                                <Button Grid.Column="2"
+                                        Text="Удалить"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:MainViewModel}}, Path=DeleteItemCommand}"
+                                        CommandParameter="{Binding .}"
+                                        WidthRequest="80"
+                                        HeightRequest="35"
+                                        FontSize="14"
+                                        BackgroundColor="LightCoral"
+                                        TextColor="White" />
+                            </Grid>
+                        </Grid>
+                    </ViewCell>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <!-- Счетчик заголовков -->
+        <Label Text="{Binding Titles.Count, StringFormat='Всего задач: {0}'}"
+               FontSize="16"
+               HorizontalOptions="Center" 
+               TextColor="Black"/>
+
+    </VerticalStackLayout>
+</ContentPage>
